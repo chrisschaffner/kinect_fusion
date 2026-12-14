@@ -46,3 +46,13 @@ add_executable(week1_check
 )
 target_link_libraries(week1_check PRIVATE kinect_fusion_core)
 target_compile_options(week1_check PRIVATE -Wall -Wextra -Wpedantic)
+
+enable_testing()
+add_executable(test_week1
+  tests/test_week1.cpp
+)
+target_link_libraries(test_week1 PRIVATE kinect_fusion_core)
+target_compile_options(test_week1 PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_week1 PRIVATE KF_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_test(NAME week1_unit_tests COMMAND test_week1)
