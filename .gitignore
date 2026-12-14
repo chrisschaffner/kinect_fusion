@@ -1,0 +1,16 @@
+# Build artifacts
+build/
+cmake-build-*/
+out/
+
+# Downloaded datasets and generated outputs
+data/
+output/
+*.ply
+*.obj
+
+# macOS / IDE files
+.DS_Store
+.vscode/
+.idea/
+*.swp
