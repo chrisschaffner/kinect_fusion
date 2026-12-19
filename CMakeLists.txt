@@ -23,6 +23,7 @@ add_library(kinect_fusion_core
   src/tum_rgbd_loader.cpp
   src/surface_measurement.cpp
   src/visualization.cpp
+  src/tsdf_volume.cpp
 )
 
 target_include_directories(kinect_fusion_core
@@ -56,3 +57,11 @@ target_compile_options(test_week1 PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(test_week1 PRIVATE KF_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 add_test(NAME week1_unit_tests COMMAND test_week1)
+
+add_executable(test_week2
+  tests/test_week2.cpp
+)
+target_link_libraries(test_week2 PRIVATE kinect_fusion_core)
+target_compile_options(test_week2 PRIVATE -Wall -Wextra -Wpedantic)
+
+add_test(NAME week2_unit_tests COMMAND test_week2)
