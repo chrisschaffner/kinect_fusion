@@ -78,19 +78,21 @@ brew install cmake eigen freeimage
 │   ├── types.hpp                # CameraIntrinsics, Image2D, PyramidLevel, validity helpers
 │   ├── tum_rgbd_loader.hpp      # TUM RGB-D index parser, FreeImage 16-bit PNG & RGB loader
 │   ├── surface_measurement.hpp  # Bilateral filter, 3-level pyramid, vertex & normal maps
+│   ├── pose_estimation.hpp      # Coarse-to-fine projective point-to-plane ICP
 │   ├── tsdf_volume.hpp          # TSDF voxel grid and volumetric integration
 │   └── visualization.hpp        # FreeImage PNG colorization helpers for depth/vertices/normals
 ├── src/
 │   ├── freeimage_guard.hpp
 │   ├── tum_rgbd_loader.cpp
 │   ├── surface_measurement.cpp
+│   ├── pose_estimation.cpp
 │   ├── tsdf_volume.cpp
 │   └── visualization.cpp
 ├── apps/
 │   └── week1_check.cpp          # CLI to inspect fr1/xyz depth scale & 3-level pyramid outputs
 └── tests/
     ├── test_week1.cpp           # Unit & dataset tests (run via ctest)
-    └── test_week2.cpp           # TSDF integration tests
+    └── test_week2.cpp           # TSDF integration and ICP tests
 ```
 
 ---
