@@ -50,6 +50,12 @@ add_executable(week1_check
 target_link_libraries(week1_check PRIVATE kinect_fusion_core)
 target_compile_options(week1_check PRIVATE -Wall -Wextra -Wpedantic)
 
+add_executable(week2_check
+  apps/week2_check.cpp
+)
+target_link_libraries(week2_check PRIVATE kinect_fusion_core)
+target_compile_options(week2_check PRIVATE -Wall -Wextra -Wpedantic)
+
 enable_testing()
 add_executable(test_week1
   tests/test_week1.cpp
