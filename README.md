@@ -33,7 +33,7 @@ Each incoming depth map $R_k$ passes through four data-parallel stages:
 | Status | Week | Tasks | Check (output $\rightarrow$ pass criterion) |
 | :---: | :--- | :--- | :--- |
 | Done | **7–13 Dec** | Set up project and TUM RGB-D loader. Bilateral filtering, Construct vertex, normal pyramids. | Load `fr1/xyz`, verify the depth scale, and inspect vertex and normal maps at each pyramid level. |
-| Planned | **14–20 Dec** | TSDF integration with ground-truth poses; projective point-to-plane ICP | Recover the expected TSDF zero crossing on a synthetic plane and verify that ICP recovers a known rigid transform. |
+| Done | **14–20 Dec** | TSDF integration with ground-truth poses; projective point-to-plane ICP | Recover the expected TSDF zero crossing on a synthetic plane and verify that ICP recovers a known rigid transform. |
 | Planned | **21 Dec–10 Jan\*** | Raycasting; full frame-to-model loop; mesh export | Raycast depth at a GT pose matches the measured depth (median error $<3\text{ cm}$); frame-to-frame relative poses within $\sim 5\text{ cm} / 3^\circ$ of ground truth |
 | Planned | **11–17 Jan** | Profile the CPU pipeline. Port TSDF integration and raycasting to CUDA. | Every kernel matches the CPU output (max. difference $<10^{-4}$), identical poses; per-stage timings logged |
 | Planned | **18–24 Jan** | Coarse-to-fine tuning, stability check; evaluation scripts; optional extensions | ATE with the official TUM script on three sequences; frame-to-model beats frame-to-frame; $\ge 30\text{ fps}$ at $256^3$ |
@@ -80,6 +80,7 @@ brew install cmake eigen freeimage
 │   ├── surface_measurement.hpp  # Bilateral filter, 3-level pyramid, vertex & normal maps
 │   ├── pose_estimation.hpp      # Coarse-to-fine projective point-to-plane ICP
 │   ├── tsdf_volume.hpp          # TSDF voxel grid and volumetric integration
+│   ├── marching_cubes.hpp       # Mesh extraction from the TSDF, PLY export
 │   └── visualization.hpp        # FreeImage PNG colorization helpers for depth/vertices/normals
 ├── src/
 │   ├── freeimage_guard.hpp
@@ -87,9 +88,13 @@ brew install cmake eigen freeimage
 │   ├── surface_measurement.cpp
 │   ├── pose_estimation.cpp
 │   ├── tsdf_volume.cpp
+│   ├── marching_cubes.cpp
 │   └── visualization.cpp
 ├── apps/
-│   └── week1_check.cpp          # CLI to inspect fr1/xyz depth scale & 3-level pyramid outputs
+│   ├── week1_check.cpp          # CLI to inspect fr1/xyz depth scale & 3-level pyramid outputs
+│   └── week2_check.cpp          # CLI for GT-pose TSDF fusion + mesh, and frame-to-frame ICP
+├── scripts/
+│   └── plot_week2.py            # Week 2 report figures (ICP energy, trajectory)
 └── tests/
     ├── test_week1.cpp           # Unit & dataset tests (run via ctest)
     └── test_week2.cpp           # TSDF integration and ICP tests
@@ -128,3 +133,12 @@ Options:
 - `--frame <idx>`: Depth frame index to inspect (default `0`).
 - `--out <dir>`: Output directory for inspection PNGs (`raw_depth.png`, `rgb.png`, and per-level `level{0,1,2}_{depth,vertices,normals}.png`).
 - `--no-bilateral`: Disable bilateral filtering to compare against unfiltered inputs.
+
+## Run Week 2 (TSDF Integration & ICP)
+
+```bash
+./build/week2_check --dataset data/rgbd_dataset_freiburg1_xyz --frames 200 --out output/week2
+python scripts/plot_week2.py output/week2
+```
+
+`week2_check` fuses the frames into the TSDF with ground-truth poses and exports `mesh_gt_poses.ply`. It also tracks the same frames with frame-to-frame ICP and writes `trajectory_icp.txt` and `trajectory_gt.txt` (TUM format) plus per-iteration `icp_stats.csv`. Options: `--resolution <n>` (default `256`) and `--size <m>` (default `2.5`) set the volume. The plot script turns the outputs into `icp_energy.png` and `trajectory.png` (needs `matplotlib`).
