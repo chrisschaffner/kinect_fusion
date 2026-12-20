@@ -25,6 +25,7 @@ add_library(kinect_fusion_core
   src/visualization.cpp
   src/tsdf_volume.cpp
   src/pose_estimation.cpp
+  src/marching_cubes.cpp
 )
 
 target_include_directories(kinect_fusion_core

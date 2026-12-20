@@ -1,3 +1,4 @@
+#include "kf/marching_cubes.hpp"
 #include "kf/pose_estimation.hpp"
 #include "kf/surface_measurement.hpp"
 #include "kf/tsdf_volume.hpp"
@@ -128,6 +129,15 @@ void testTsdfPlaneZeroCrossing() {
   KF_ASSERT(max_err < 0.5f * volume.voxelSize());
   std::cout << "  " << crossings << " zero crossings, max plane distance " << max_err * 1000.0f
             << " mm (voxel " << volume.voxelSize() * 1000.0f << " mm)\n";
+
+  const kf::TriangleMesh mesh = kf::MarchingCubes::extract(volume);
+  KF_ASSERT(!mesh.faces.empty());
+  for (const Eigen::Vector3f& p_w : mesh.vertices) {
+    const Eigen::Vector3f p_c = (T_cw * p_w.homogeneous()).head<3>();
+    KF_ASSERT(std::abs(n_c.dot(p_c) + d_c) < 0.5f * volume.voxelSize());
+  }
+  std::cout << "  Marching Cubes: " << mesh.vertices.size() << " vertices, " << mesh.faces.size()
+            << " faces, all on the plane\n";
 }
 
 void testTsdfWeightsTruncationAndOcclusion() {
@@ -247,7 +257,7 @@ void testIcpFr1XyzIfPresent() {
 int main() {
   try {
     testTsdfPlaneZeroCrossing();
-    std::cout << "[PASS] TSDF zero crossing on a synthetic tilted plane\n";
+    std::cout << "[PASS] TSDF zero crossing and Marching Cubes on a synthetic tilted plane\n";
 
     testTsdfWeightsTruncationAndOcclusion();
     std::cout << "[PASS] TSDF truncation, occlusion and weight cap\n";
